@@ -92,6 +92,7 @@ class Config:
         self.timeout_s = float(raw["LOCAL_LLM_TIMEOUT_S"])
         self.max_tokens = int(raw["LOCAL_LLM_MAX_TOKENS"])
         self.think = str(raw.get("LOCAL_LLM_THINK", "false")).lower() in ("1", "true", "yes")
+        self.keep_alive = str(raw.get("LOCAL_LLM_KEEP_ALIVE", "8760h")).strip() or None
         self.api_style = str(raw.get("LOCAL_LLM_API_STYLE", "openai")).lower().strip()
         if self.api_style not in ("openai", "ollama_chat"):
             self.api_style = "openai"

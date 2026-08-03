@@ -34,6 +34,7 @@ def chat_completion(
     temperature,
     timeout_s,
     think=None,
+    keep_alive=None,
     api_style="openai",
 ):
     """调用一次上游 chat/completions。
@@ -58,6 +59,8 @@ def chat_completion(
         }
         if think is not None:
             body["think"] = think
+        if keep_alive is not None:
+            body["keep_alive"] = keep_alive
     else:
         url = f"{base_url}/chat/completions"
         body = {

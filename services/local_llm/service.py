@@ -126,6 +126,7 @@ def _call_llm(messages, cfg, *, timeout_s, max_tokens, temperature, think=None):
         temperature=temperature,
         timeout_s=timeout_s,
         think=cfg.think if think is None else think,
+        keep_alive=getattr(cfg, "keep_alive", None),
         api_style=cfg.api_style,
     )
 
