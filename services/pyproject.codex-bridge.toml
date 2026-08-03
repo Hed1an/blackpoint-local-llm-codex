@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codex-bridge"
+version = "0.1.0"
+description = "Codex/GPT code generation bridge: send (qwen3-vl rewritten) prompts to Codex CLI / OpenAI chat / ChatGPT Codex and retrieve code. Part of the Qwen3-VL x Codex orchestration pipeline (kanban t_85c3cee2)."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+codex-bridge = "codex_bridge.cli:main"
+
+[tool.setuptools]
+packages = ["codex_bridge", "codex_bridge.backends"]

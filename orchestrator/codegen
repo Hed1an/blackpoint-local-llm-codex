@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# codegen — Qwen3-VL × Codex 托管编排器 CLI 启动器（bash）
+# 用法：codegen handle|classify|direct|fallback|stats|health [args]
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W)"   # pwd -W → Windows 路径，避免 MSYS /c/ 转换
+export PYTHONPATH="$DIR${PYTHONPATH:+;$PYTHONPATH}"
+exec python -m codegen_orchestrator.cli "$@"
