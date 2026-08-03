@@ -76,6 +76,8 @@ codegen --mode direct_deepseek "..."   # 强制 DeepSeek(旁路)
 
 ## 故障排查
 
+> 📚 完整实战踩坑记录(11 条,含修复方案)见仓库 **`docs/实战踩坑.md`**;配置手册见 **`docs/pipeline-config.md`**。
+
 1. **`ERR_LLM_SCHEMA` / 空 content** → 本地模型是推理模型:调大 `LOCAL_LLM_MAX_TOKENS`,确认客户端只取 `content` 字段
 2. **`ERR_CODEX_NOT_INSTALLED`** → `npm install -g @openai/codex`;gateway 场景加 `--sandbox danger-full-access`
 3. **`ERR_FALLBACK_FAILED`** → 检查 `DEEPSEEK_API_KEY` 或 `FALLBACK_DEEPSEEK_API_KEY` 是否配置(Windows 下常见于注册表用户环境变量,需写入 codegen.env)
