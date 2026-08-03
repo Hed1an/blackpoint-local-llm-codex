@@ -17,13 +17,16 @@ metadata:
 - 用户的请求属于**编程类**(写代码、改 bug、脚本、算法、API 集成、正则、重构、单元测试、部署脚本)
 - 目标:**能用本地模型 + Codex 完成的工作,绝不消耗 DeepSeek token**
 
-## 架构(一句话)
+## 架构(两种模式,一个开关切换)
 
 ```
-用户编程请求 → ① 本地 LLM(Ollama qwen3-vl 等,免费)改写为 Codex 提示词
-            → ② Codex CLI / GPT 生成代码
-            → ③ 本地 LLM 润色为中文回复
-            → 展示;任一环节失败 → DeepSeek v4 flash 兜底(记账 fallback=true)
+快模式(默认,CODEGEN_ROUTE_MODE=direct_codex):
+  用户编程请求 → Codex CLI 直接生成(可在仓库内创建文件)→ 提取代码封装回 Hermes
+  → 生成失败 → DeepSeek v4 flash 兜底        [耗时 ~30s-1min]
+
+省 token 模式(CODEGEN_ROUTE_MODE=qwen_codex):
+  用户编程请求 → ① 本地 LLM(免费)改写 → ② Codex 生成 → ③ 本地 LLM 润色 → 展示
+  → 任一环节失败 → DeepSeek 兜底              [耗时 5-8min,本地模型慢]
 ```
 
 ## 调用方式
@@ -49,12 +52,16 @@ codegen --mode direct_deepseek "..."   # 强制 DeepSeek(旁路)
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `CODEGEN_ORCHESTRATOR_ENABLED` | `true` | 总开关,false=完全旁路 |
-| `LOCAL_LLM_BASE_URL` | `http://127.0.0.1:11434/v1` | 本地模型 OpenAI 兼容端点 |
-| `LOCAL_LLM_MODEL` | `qwen3-vl:latest` | 本地模型名 |
+| `CODEGEN_ROUTE_MODE` | `direct_codex` | `direct_codex`(快,默认)/ `qwen_codex`(省token) / `direct_deepseek` / `auto` |
 | `CODE_X_BACKEND` | `codex_cli` | `codex_cli` / `openai_chat` / `chatgpt_codex` / `mock` |
 | `CODE_X_MODE` | `live` | `mock` 强制返回示例代码 |
+| `LOCAL_LLM_BASE_URL` | `http://127.0.0.1:11434/v1` | qwen_codex 模式才需要本地模型 |
+| `LOCAL_LLM_MODEL` | `qwen3-vl:latest` | 本地模型名 |
 | `FALLBACK_DEEPSEEK_API_KEY` | — | DeepSeek 兜底 key(也可用环境变量 `DEEPSEEK_API_KEY`) |
 | `CODEGEN_TOKEN_ACCOUNTING` | `true` | JSONL 记账 saved_tokens |
+
+> ⚠️ `codex_cli` 后端要求 cwd 是 **git 仓库**(Codex 会在仓库里创建文件);
+> 传非仓库目录会报 `ERR_CODEX_NO_REPO`,可先 `git init` 或改用 `chatgpt_codex` 后端。
 
 ## 兜底矩阵(故障 → 动作)
 

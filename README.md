@@ -50,15 +50,16 @@ codegen "写一个 Python 脚本:统计目录下所有 .md 文件的字数"
 hermes gateway start
 ```
 
-## 模型路由(默认 auto)
+## 模型路由(默认 direct_codex 快模式)
 
 | 请求类型 | 路由 |
 |---|---|
-| 编程类(写代码/改bug/脚本/算法/API集成/正则/重构/测试) | qwen3-vl 改写 → Codex 生成 → qwen3-vl 润色 |
+| 编程类(写代码/改bug/脚本/算法/API集成/正则/重构/测试) | **直连 Codex 生成**(~30s-1min)→ 输出封装回 Hermes |
 | 非编程类(闲聊/知识问答/写作) | Hermes 默认模型直接回答 |
-| qwen3-vl 不可用 | 整链回退 DeepSeek(可配 `raw_to_codex`) |
-| Codex 不可用/超时/限流 | 回退 DeepSeek |
+| Codex 不可用/超时/限流 | 自动回退 DeepSeek v4 flash |
 | 总开关 `CODEGEN_ORCHESTRATOR_ENABLED=false` | 完全旁路,行为与原生一致 |
+
+> 想更省 token、能接受更慢?切 `CODEGEN_ROUTE_MODE=qwen_codex`:本地 LLM(免费)改写/润色 + Codex 生成,DeepSeek 零消耗(耗时 5-8 分钟)。一个环境变量切换。
 
 ## 目录结构
 
