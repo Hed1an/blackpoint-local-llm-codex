@@ -125,6 +125,15 @@ class CodexCliBackend(Backend):
             cmd += ["--dangerously-bypass-approvals-and-sandbox"]
         if opts.get("model"):
             cmd += ["-m", str(opts["model"])]
+        if opts.get("reasoning_effort"):
+            effort = str(opts["reasoning_effort"]).strip().lower()
+            if effort not in ("minimal", "low", "medium", "high"):
+                raise CodexBridgeError(
+                    "CODE_X_REASONING_EFFORT must be one of: minimal, low, medium, high",
+                    code="ERR_CODEX_UPSTREAM",
+                    retryable=False,
+                )
+            cmd += ["-c", f'model_reasoning_effort="{effort}"']
         cmd += ["--", prompt]
 
         env = dict(os.environ)

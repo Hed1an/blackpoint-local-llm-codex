@@ -152,7 +152,7 @@ def test_qwen_failure_falls_back(patched, monkeypatch):
 
 def test_real_llmerror_from_local_llm_is_normalized(patched, monkeypatch):
     """回归：上游 local_llm 抛的是 LLMError（非 OrchestratorError），必须照样触发回退。"""
-    sys.path.insert(0, r"C:\Users\admin\AppData\Local\hermes\kanban\workspaces\t_d2ff1be1")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services"))
     from local_llm.errors import llm_connection
 
     monkeypatch.setattr(orch, "_rewrite", stub_rewrite(err=llm_connection("端口不通")))

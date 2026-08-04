@@ -16,10 +16,8 @@ from pathlib import Path
 
 _HERMES_HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
 
-# 上游 local_llm 包（t_d2ff1be1 交付物）的默认位置：其 kanban workspace
-_DEFAULT_LOCAL_LLM_DIR = (
-    r"C:\Users\admin\AppData\Local\hermes\kanban\workspaces\t_d2ff1be1"
-)
+# Default source-tree location for the local_llm package.
+_DEFAULT_LOCAL_LLM_DIR = "./services"
 
 DEFAULTS = {
     # ── 总开关 / 路由 ─────────────────────────────────────────────
@@ -42,6 +40,8 @@ DEFAULTS = {
     "CODE_X_MAX_TOKENS": "8192",
     "CODE_X_TIMEOUT_S": "300",
     "CODE_X_TRUNCATED_POLICY": "retry_once",
+    "CODE_X_MODEL": "gpt-5.5",
+    "CODE_X_REASONING_EFFORT": "medium",
     # ── 回退（本编排器实现）────────────────────────────────────────
     "FALLBACK_PROVIDER": "deepseek",          # deepseek | mock（mock=离线测试用）
     "FALLBACK_MODEL_PROVIDER": "deepseek",

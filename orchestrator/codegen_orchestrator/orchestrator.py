@@ -109,6 +109,10 @@ def _generate(prompt, context, cfg: Config, request_id: str, options: dict | Non
         "max_tokens": int(cfg.raw.get("CODE_X_MAX_TOKENS", "8192")),
         "timeout_s": int(cfg.raw.get("CODE_X_TIMEOUT_S", "300")),
     }
+    if cfg.raw.get("CODE_X_MODEL"):
+        gen_opts["model"] = cfg.raw["CODE_X_MODEL"]
+    if cfg.raw.get("CODE_X_REASONING_EFFORT"):
+        gen_opts["reasoning_effort"] = cfg.raw["CODE_X_REASONING_EFFORT"]
     backend_arg = None
     if options:
         backend_arg = options.pop("backend", None)  # backend 是独立参数，不进 options

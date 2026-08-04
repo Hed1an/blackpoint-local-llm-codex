@@ -42,6 +42,8 @@ class Backend:
         options.setdefault("max_tokens", self.config.max_tokens)
         options.setdefault("timeout_s", self.config.timeout_s)
         options.setdefault("sandbox", self.config.sandbox)
+        options.setdefault("model", getattr(self.config, "model", None))
+        options.setdefault("reasoning_effort", getattr(self.config, "reasoning_effort", None))
         return options
 
 

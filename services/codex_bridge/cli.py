@@ -44,6 +44,8 @@ def _arg_parser() -> argparse.ArgumentParser:
     g.add_argument("--sandbox", choices=["read-only", "workspace-write", "danger-full-access"],
                    help="codex_cli 沙箱 (默认 workspace-write)")
     g.add_argument("--model", help="模型覆盖 (如 gpt-5.5)")
+    g.add_argument("--reasoning-effort", choices=["minimal", "low", "medium", "high"],
+                   help="Codex 推理强度覆盖")
     g.add_argument("--request-id", help="自定义 request_id (默认随机)")
     g.add_argument("--json", action="store_true", help="单行紧凑 JSON 输出")
 
@@ -70,6 +72,8 @@ def _cmd_generate(args) -> int:
         options["sandbox"] = args.sandbox
     if args.model:
         options["model"] = args.model
+    if args.reasoning_effort:
+        options["reasoning_effort"] = args.reasoning_effort
 
     cfg = load_config()
     if args.mode:

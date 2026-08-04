@@ -30,6 +30,8 @@ class CodexBridgeConfig:
     retry_delay_s: float = 5.0
     # 超时是否重试 (§0.5 重试条件默认不含超时; 可开)
     retry_on_timeout: bool = False
+    model: str | None = "gpt-5.5"
+    reasoning_effort: str | None = "medium"
 
     # ── 凭证 / 端点 ─────────────────────────────────────────
     openai_api_base: str = "https://api.openai.com/v1"
@@ -95,12 +97,14 @@ class CodexBridgeConfig:
             max_retries=_int("CODE_X_MAX_RETRIES", 1),
             retry_delay_s=_float("CODE_X_RETRY_DELAY_S", 5.0),
             retry_on_timeout=_bool("CODE_X_RETRY_ON_TIMEOUT", False),
+            model=_get("CODE_X_MODEL", "gpt-5.5") or None,
+            reasoning_effort=_get("CODE_X_REASONING_EFFORT", "medium") or None,
             openai_api_base=_get("OPENAI_API_BASE", "https://api.openai.com/v1"),
-            openai_chat_model=_get("OPENAI_CHAT_MODEL", "gpt-4o"),
+            openai_chat_model=_get("OPENAI_CHAT_MODEL", _get("CODE_X_MODEL", "gpt-5.5")),
             codex_responses_url=_get(
                 "CHATGPT_CODEX_RESPONSES_URL", "https://chatgpt.com/backend-api/codex/responses"
             ),
-            chatgpt_codex_model=_get("CHATGPT_CODEX_MODEL", "gpt-5.5"),
+            chatgpt_codex_model=_get("CHATGPT_CODEX_MODEL", _get("CODE_X_MODEL", "gpt-5.5")),
             codex_auth_path=_get("CODEX_AUTH_PATH", "~/.codex/auth.json"),
             refresh_token_url=_get(
                 "CODEX_REFRESH_TOKEN_URL_OVERRIDE", "https://auth.openai.com/oauth/token"

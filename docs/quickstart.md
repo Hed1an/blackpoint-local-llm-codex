@@ -35,6 +35,8 @@ codex-bridge auth-status
 
 `codegen doctor` checks the local LLM settings, fallback credentials, Codex backend selection, log path, and importability of the local packages.
 
+For non-Ollama local models and Codex model/reasoning settings, see [`model-adapters.md`](model-adapters.md).
+
 ## 4. Run offline smoke tests
 
 ```bash
