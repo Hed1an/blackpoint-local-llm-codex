@@ -1,4 +1,4 @@
-"""配置加载。
+﻿"""配置加载。
 
 优先级（低 → 高）：
   1. 内置默认值（与设计文档 config.example.env 一致）
@@ -15,12 +15,14 @@ from pathlib import Path
 # 内置默认值（2026-08-03 实测：Ollama :11434 已加载 qwen3-vl:latest）
 DEFAULTS = {
     "LOCAL_LLM_BASE_URL": "http://127.0.0.1:11434/v1",
-    "LOCAL_LLM_MODEL": "qwen3-vl:latest",
+    "LOCAL_LLM_MODEL": "qwen3-vl:4b",
     "LOCAL_LLM_API_KEY": "local-dummy",
     "LOCAL_LLM_SERVICE_PORT": "8321",
     "LOCAL_LLM_TIMEOUT_S": "60",          # rewrite 60s / polish 90s（接口级覆盖）
     "LOCAL_LLM_MAX_TOKENS": "2048",       # qwen3-vl 是推理模型：预算要含 reasoning+正文
     "LOCAL_LLM_THINK": "false",           # true=保留思维链输出（仅读 content），false=关闭思考加速
+    "LOCAL_LLM_REWRITE_TEMPERATURE": "0.1",
+    "LOCAL_LLM_POLISH_TEMPERATURE": "0.4",
     "LOCAL_LLM_API_STYLE": "openai",      # openai=/v1/chat/completions（默认，兼容 vLLM/LM Studio）
                                           # ollama_chat=/api/chat 原生端点（Ollama 专用，think 参数才生效）
     "CODEGEN_TOKEN_ACCOUNTING": "true",
@@ -92,6 +94,8 @@ class Config:
         self.timeout_s = float(raw["LOCAL_LLM_TIMEOUT_S"])
         self.max_tokens = int(raw["LOCAL_LLM_MAX_TOKENS"])
         self.think = str(raw.get("LOCAL_LLM_THINK", "false")).lower() in ("1", "true", "yes")
+        self.rewrite_temperature = float(raw.get("LOCAL_LLM_REWRITE_TEMPERATURE", "0.1"))
+        self.polish_temperature = float(raw.get("LOCAL_LLM_POLISH_TEMPERATURE", "0.4"))
         self.keep_alive = str(raw.get("LOCAL_LLM_KEEP_ALIVE", "8760h")).strip() or None
         self.api_style = str(raw.get("LOCAL_LLM_API_STYLE", "openai")).lower().strip()
         if self.api_style not in ("openai", "ollama_chat"):
@@ -104,3 +108,5 @@ class Config:
         self.debug_log = str(raw.get("CODEGEN_DEBUG_LOG", "false")).lower() in ("1", "true", "yes")
         log_dir = str(raw.get("ORCH_LOG_DIR", "~/.hermes/logs/codegen"))
         self.log_dir = os.path.expanduser(log_dir)
+
+

@@ -24,7 +24,6 @@ codex-bridge = "codex_bridge.cli:main"
 qwen-vl = "local_llm.cli:main"
 
 [tool.setuptools]
-package-dir = { "" = "services", "codegen_orchestrator" = "orchestrator/codegen_orchestrator" }
 packages = [
   "codex_bridge",
   "codex_bridge.backends",
@@ -34,7 +33,7 @@ packages = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["services", "orchestrator"]
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]

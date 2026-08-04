@@ -187,6 +187,23 @@ def _parse_required_json(content, finish_reason, cfg, *, field_hint, max_tokens,
         if parsed is not None:
             return parsed, model, usage, attempts, bigger
 
+    if finish_reason != "length":
+        try:
+            content2, _fr2, model, usage, _ = _retry_call(
+                messages_template(max_tokens),
+                cfg,
+                timeout_s=timeout_s,
+                max_tokens=max_tokens,
+                temperature=0.0,
+                retries=0,
+            )
+        except LLMError:
+            content2, model, usage = content, None, None
+        attempts += 1
+        parsed = _parse_json_lenient(content2)
+        if parsed is not None:
+            return parsed, model, usage, attempts, max_tokens
+
     raise llm_schema(
         f"{field_hint}返回内容无法解析为约定 JSON"
         f"（finish_reason={finish_reason!r}，前 200 字符：{content[:200]!r}）"
@@ -227,7 +244,7 @@ def rewrite_prompt(user_message, context=None, options=None, cfg=None):
 
     request_id = _new_request_id(options.get("request_id"))
     max_tokens = int(options.get("max_tokens") or cfg.max_tokens)
-    temperature = float(options.get("temperature", 0.3))
+    temperature = float(options.get("temperature", cfg.rewrite_temperature))
     timeout_s = float(options.get("timeout_s") or cfg.timeout_s)
 
     # 组装系统消息（§2.4 模板 + 可选背景）
@@ -303,7 +320,7 @@ def polish_response(code, user_message, language=None, options=None, cfg=None):
 
     request_id = _new_request_id(options.get("request_id"))
     max_tokens = int(options.get("max_tokens") or cfg.max_tokens)
-    temperature = float(options.get("temperature", 0.4))
+    temperature = float(options.get("temperature", cfg.polish_temperature))
     # §0.5 超时表：polish 默认 90s（长代码输出慢）；若全局配置更高则跟随配置
     timeout_s = float(options.get("timeout_s") or max(90, cfg.timeout_s))
     reply_language = options.get("language", "zh")
