@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blackpoint-local-llm-codex"
+version = "0.1.0"
+description = "Local LLM orchestration for Codex code generation with DeepSeek fallback."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Hed1an" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pygments>=2.18",
+]
+
+[project.scripts]
+codegen = "codegen_orchestrator.cli:main"
+codex-bridge = "codex_bridge.cli:main"
+qwen-vl = "local_llm.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "services", "codegen_orchestrator" = "orchestrator/codegen_orchestrator" }
+packages = [
+  "codex_bridge",
+  "codex_bridge.backends",
+  "local_llm",
+  "codegen_orchestrator",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["services", "orchestrator"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

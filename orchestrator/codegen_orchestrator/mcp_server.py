@@ -181,12 +181,12 @@ def _dispatch(req: dict) -> dict | None:
             return _error(rid, -32602, f"未知工具: {name}")
         try:
             result = _HANDLERS[name](args)
-            return {"jsonrpc": "2.0", "id": rid, "result": {"content": _text_content(json.dumps(result, ensure_ascii=False)), "isError": False}}
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": _text_content(json.dumps(result, ensure_ascii=True)), "isError": False}}
         except OrchestratorError as e:
-            return {"jsonrpc": "2.0", "id": rid, "result": {"content": _text_content(json.dumps({"error": {"code": e.code, "message": e.message}}, ensure_ascii=False)), "isError": True}}
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": _text_content(json.dumps({"error": {"code": e.code, "message": e.message}}, ensure_ascii=True)), "isError": True}}
         except Exception as e:
             traceback.print_exc(file=sys.stderr)
-            return {"jsonrpc": "2.0", "id": rid, "result": {"content": _text_content(json.dumps({"error": {"code": "ERR_INTERNAL", "message": str(e)}}, ensure_ascii=False)), "isError": True}}
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": _text_content(json.dumps({"error": {"code": "ERR_INTERNAL", "message": str(e)}}, ensure_ascii=True)), "isError": True}}
     if rid is not None:
         return _error(rid, -32601, f"未知方法: {method}")
     return None
@@ -208,7 +208,7 @@ def main() -> int:
             continue  # 忽略坏帧（避免进程崩溃）
         resp = _dispatch(req)
         if resp is not None:
-            stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            stdout.write(json.dumps(resp, ensure_ascii=True) + "\n")
             stdout.flush()
     return 0
 

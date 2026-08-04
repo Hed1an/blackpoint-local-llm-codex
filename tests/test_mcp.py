@@ -16,7 +16,9 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-ORCH_DIR = HERE.parent
+REPO_DIR = HERE.parent
+ORCH_DIR = REPO_DIR / "orchestrator"
+SERVICES_DIR = REPO_DIR / "services"
 SERVER = ORCH_DIR / "codegen_orchestrator" / "mcp_server.py"
 
 
@@ -25,7 +27,9 @@ class McpClient:
 
     def __init__(self, env_extra: dict | None = None):
         env = dict(os.environ)
-        env["PYTHONPATH"] = str(ORCH_DIR) + os.pathsep + env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            str(ORCH_DIR) + os.pathsep + str(SERVICES_DIR) + os.pathsep + env.get("PYTHONPATH", "")
+        )
         if env_extra:
             env.update(env_extra)
         self.proc = subprocess.Popen(
