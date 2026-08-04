@@ -98,6 +98,22 @@ python plugins\codegen-dashboard\scripts\dashboard_server.py
 
 Open `http://127.0.0.1:8765` to inspect route mode, local model, Codex model, reasoning effort, fallback readiness, and aggregate request stats. See `docs/hermes-visual-plugin.md` for details.
 
+## Execution Paths
+
+Default fast path:
+
+```text
+Hermes input -> codegen -> Codex -> Hermes response
+```
+
+Local LLM assisted path:
+
+```text
+Hermes input -> local LLM rewrite -> Codex -> local LLM polish -> Hermes response
+```
+
+The default `direct_codex` path is faster and lets Codex receive the user's original coding request directly. The optional `qwen_codex` path uses a local OpenAI-compatible model to rewrite casual input into a clearer Codex prompt, then polish the final result for Hermes. See `docs/execution-paths.md` for the full diagrams and tradeoffs.
+
 ## License
 
 MIT

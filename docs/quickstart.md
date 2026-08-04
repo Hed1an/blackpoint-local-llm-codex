@@ -1,6 +1,22 @@
 # Quickstart
 
-This project routes coding requests through a local LLM plus Codex, and uses DeepSeek only as a fallback.
+This project routes coding requests through Codex, with an optional local LLM rewrite/polish stage. DeepSeek or another fallback provider is used only as a fallback.
+
+## Execution paths
+
+Default fast path:
+
+```text
+Hermes input -> codegen -> Codex -> Hermes response
+```
+
+Local LLM assisted path:
+
+```text
+Hermes input -> local LLM rewrite -> Codex -> local LLM polish -> Hermes response
+```
+
+For the full route diagrams and tradeoffs, see [`execution-paths.md`](execution-paths.md).
 
 ## 1. Create a virtual environment
 
