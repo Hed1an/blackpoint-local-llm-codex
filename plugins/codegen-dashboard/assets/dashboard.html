@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codegen Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9dee8;
+      --ok: #047857;
+      --warn: #b45309;
+      --accent: #2563eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #10131a;
+        --panel: #181d27;
+        --ink: #edf2f7;
+        --muted: #98a2b3;
+        --line: #303847;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 28px 32px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: 0; }
+    p { margin: 0; color: var(--muted); }
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 24px auto;
+      display: grid;
+      gap: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    section, .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    h2 { margin: 0 0 14px; font-size: 16px; letter-spacing: 0; }
+    .metric strong { display: block; font-size: 28px; margin-top: 8px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .warn .dot { background: var(--warn); }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(130px, 220px) 1fr;
+      gap: 10px 16px;
+      margin: 0;
+    }
+    dt { color: var(--muted); }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    code {
+      display: block;
+      white-space: pre-wrap;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: color-mix(in srgb, var(--panel), var(--bg) 45%);
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: white;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Codegen Dashboard</h1>
+    <p>local-llm-codex 的可视化健康检查和统计面板</p>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="metric">
+        <span>链路状态</span>
+        <strong id="overall">...</strong>
+      </div>
+      <div class="metric">
+        <span>请求数</span>
+        <strong id="requests">0</strong>
+      </div>
+      <div class="metric">
+        <span>Fallback</span>
+        <strong id="fallback">0</strong>
+      </div>
+      <div class="metric">
+        <span>节省 token 估算</span>
+        <strong id="saved">0</strong>
+      </div>
+    </div>
+
+    <section>
+      <h2>配置</h2>
+      <dl id="config"></dl>
+    </section>
+
+    <section>
+      <h2>快速命令</h2>
+      <code>python -m codegen_orchestrator.cli doctor
+python -m codegen_orchestrator.cli stats
+python -m codegen_orchestrator.cli handle "写一个 Python 脚本，打印 hello" --backend mock</code>
+    </section>
+
+    <section>
+      <h2>原始 JSON</h2>
+      <button id="refresh">刷新</button>
+      <code id="raw">Loading...</code>
+    </section>
+  </main>
+  <script>
+    const configEl = document.querySelector("#config");
+    const rawEl = document.querySelector("#raw");
+
+    function row(key, value) {
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = key;
+      dd.textContent = String(value);
+      configEl.append(dt, dd);
+    }
+
+    async function load() {
+      const [health, stats] = await Promise.all([
+        fetch("/api/health").then((r) => r.json()),
+        fetch("/api/stats").then((r) => r.json()),
+      ]);
+      const cfg = health.config || {};
+      const all = stats.all || {};
+      const fallbackReady = Boolean(cfg.fallback_configured);
+      document.querySelector("#overall").innerHTML = fallbackReady
+        ? '<span class="status"><span class="dot"></span>OK</span>'
+        : '<span class="status warn"><span class="dot"></span>WARN</span>';
+      document.querySelector("#requests").textContent = all.requests ?? 0;
+      document.querySelector("#fallback").textContent = all.fallback_count ?? 0;
+      document.querySelector("#saved").textContent = all.deepseek_tokens_saved ?? 0;
+      configEl.textContent = "";
+      for (const [key, value] of Object.entries(cfg)) row(key, value);
+      rawEl.textContent = JSON.stringify({ health, stats }, null, 2);
+    }
+
+    document.querySelector("#refresh").addEventListener("click", load);
+    load().catch((err) => {
+      rawEl.textContent = String(err);
+      document.querySelector("#overall").innerHTML = '<span class="status warn"><span class="dot"></span>ERROR</span>';
+    });
+  </script>
+</body>
+</html>

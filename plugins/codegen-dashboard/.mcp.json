@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "codegen": {
+      "command": "python",
+      "args": ["../../orchestrator/codegen_orchestrator/mcp_server.py"]
+    }
+  }
+}

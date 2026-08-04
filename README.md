@@ -82,6 +82,22 @@ local-llm-codex/
 python -m pytest tests/ -q
 ```
 
+## Hermes Visual Plugin
+
+The repository includes a Hermes-friendly visual plugin template:
+
+```text
+plugins/codegen-dashboard
+```
+
+Start the local dashboard from the repository root:
+
+```powershell
+python plugins\codegen-dashboard\scripts\dashboard_server.py
+```
+
+Open `http://127.0.0.1:8765` to inspect route mode, local model, Codex model, reasoning effort, fallback readiness, and aggregate request stats. See `docs/hermes-visual-plugin.md` for details.
+
 ## License
 
 MIT

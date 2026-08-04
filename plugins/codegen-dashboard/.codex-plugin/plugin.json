@@ -1,0 +1,32 @@
+{
+  "name": "codegen-dashboard",
+  "version": "0.1.0",
+  "description": "Visual dashboard and Hermes helper for local-llm-codex.",
+  "author": {
+    "name": "Hed1an",
+    "url": "https://github.com/Hed1an"
+  },
+  "homepage": "https://github.com/Hed1an/blackpoint-local-llm-codex",
+  "repository": "https://github.com/Hed1an/blackpoint-local-llm-codex",
+  "license": "MIT",
+  "keywords": ["codegen", "codex", "local-llm", "dashboard", "hermes"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codegen Dashboard",
+    "shortDescription": "Visual health and stats panel for local-llm-codex.",
+    "longDescription": "Adds a Hermes-friendly visual dashboard for checking codegen route mode, fallback readiness, Codex settings, local model settings, and token-saving stats.",
+    "developerName": "Hed1an",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Local"],
+    "websiteURL": "https://github.com/Hed1an/blackpoint-local-llm-codex",
+    "privacyPolicyURL": "https://github.com/Hed1an/blackpoint-local-llm-codex",
+    "termsOfServiceURL": "https://github.com/Hed1an/blackpoint-local-llm-codex",
+    "defaultPrompt": [
+      "打开 codegen 可视化面板",
+      "检查 codegen 健康状态",
+      "查看 codegen 调用统计"
+    ],
+    "brandColor": "#2563EB"
+  }
+}
