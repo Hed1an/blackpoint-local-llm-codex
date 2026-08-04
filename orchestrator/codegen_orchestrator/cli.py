@@ -15,7 +15,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import sys
+from pathlib import Path
 
 
 def _load():
@@ -122,6 +125,67 @@ def cmd_health(args) -> int:
     return 0
 
 
+def cmd_init(args) -> int:
+    target = Path(args.path or "codegen.env").expanduser()
+    if target.exists() and not args.force:
+        print(f"{target} already exists; use --force to overwrite.", file=sys.stderr)
+        return 1
+    source = Path(__file__).resolve().parents[2] / "config.example.env"
+    if not source.exists():
+        source = Path.cwd() / "config.example.env"
+    if not source.exists():
+        print("config.example.env was not found.", file=sys.stderr)
+        return 1
+    target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    print(f"Wrote {target}")
+    return 0
+
+
+def cmd_doctor(args) -> int:
+    cfg = _load()
+    from .deepseek import resolve_deepseek_api_key
+
+    checks = []
+
+    def add(name, ok, detail=None):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+
+    add("python", sys.version_info >= (3, 10), sys.version.split()[0])
+    add("codex_cli", shutil.which(str(cfg.raw.get("CODEX_BIN", "codex"))) is not None,
+        shutil.which(str(cfg.raw.get("CODEX_BIN", "codex"))) or "not found")
+    add("git", shutil.which("git") is not None, shutil.which("git") or "not found")
+    add("fallback_key", cfg.fallback_provider == "mock" or resolve_deepseek_api_key(cfg) is not None,
+        f"provider={cfg.fallback_provider}")
+    add("log_dir", _writable_dir(Path(cfg.log_dir).expanduser()), str(Path(cfg.log_dir).expanduser()))
+    add("local_llm_import", _probe_local_llm(cfg).get("available"), _probe_local_llm(cfg))
+
+    result = {
+        "ok": all(c["ok"] for c in checks if c["name"] != "codex_cli"),
+        "checks": checks,
+        "config": {
+            "enabled": cfg.enabled,
+            "route_mode": cfg.route_mode,
+            "local_llm_base_url": cfg.local_llm_base_url,
+            "local_llm_model": cfg.local_llm_model,
+            "codex_backend": cfg.raw.get("CODE_X_BACKEND", "auto"),
+            "fallback_provider": cfg.fallback_provider,
+        },
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["ok"] else 1
+
+
+def _writable_dir(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write-test"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+
+
 def _probe_local_llm(cfg) -> dict:
     try:
         from .orchestrator import _import_local_llm
@@ -164,6 +228,14 @@ def main(argv=None) -> int:
 
     p_he = sub.add_parser("health", help="链路健康检查")
     p_he.set_defaults(fn=cmd_health)
+
+    p_init = sub.add_parser("init", help="生成 codegen.env 配置文件")
+    p_init.add_argument("--path", default="codegen.env")
+    p_init.add_argument("--force", action="store_true")
+    p_init.set_defaults(fn=cmd_init)
+
+    p_doc = sub.add_parser("doctor", help="检查本地依赖、配置和日志目录")
+    p_doc.set_defaults(fn=cmd_doctor)
 
     args = parser.parse_args(argv)
     try:

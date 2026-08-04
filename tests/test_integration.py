@@ -416,7 +416,8 @@ def test_reasoning_budget_exhaustion_retries_with_bigger_budget(deepseek_stub_se
         },
     ]
     try:
-        cfg = make_cfg("/tmp", FALLBACK_BASE_URL=deepseek_stub_server, FALLBACK_PROVIDER="deepseek")
+        cfg = make_cfg("/tmp", FALLBACK_BASE_URL=deepseek_stub_server,
+                       FALLBACK_PROVIDER="deepseek", FALLBACK_DEEPSEEK_API_KEY="sk-test-stub")
         fb = fallback_to_deepseek("写个 bash 部署脚本", reason=None,
                                   options={"show_degrade_hint": False}, cfg=cfg)
         assert fb["message"] == "重试后的完整回复"
